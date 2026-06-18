@@ -1,0 +1,786 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>Шорт-лист гипотез · PO Candidate</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: #ffffff;
+      font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, sans-serif;
+      line-height: 1.5;
+      color: #1a1a1a;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      -webkit-font-smoothing: antialiased;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: -180px;
+      right: -120px;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(242, 101, 34, 0.12) 0%, rgba(242, 101, 34, 0.03) 50%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      bottom: -200px;
+      left: -140px;
+      width: 700px;
+      height: 700px;
+      background: radial-gradient(circle, rgba(242, 101, 34, 0.1) 0%, rgba(242, 101, 34, 0.02) 50%, transparent 70%);
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-spot {
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .bg-spot-1 {
+      top: 50%;
+      left: -100px;
+      width: 500px;
+      height: 500px;
+      background: radial-gradient(circle, rgba(242, 101, 34, 0.08) 0%, transparent 70%);
+      transform: translateY(-50%);
+    }
+
+    .bg-spot-2 {
+      top: 20%;
+      right: -80px;
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, rgba(242, 101, 34, 0.06) 0%, transparent 70%);
+    }
+
+    .container {
+      max-width: 960px;
+      width: 100%;
+      background: #ffffff;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hypothesis-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5rem;
+      margin: 0;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-left: 4px solid #f26522;
+      border-radius: 6px;
+      padding: 2rem 2rem 1.75rem 1.75rem;
+      transition: border-color 0.15s ease;
+      position: relative;
+      z-index: 1;
+    }
+
+    .card:hover {
+      border-left-color: #d4551a;
+      border-color: #ccc;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .hypothesis-number {
+      font-weight: 700;
+      font-size: 0.85rem;
+      color: #f26522;
+      background: #fef6f1;
+      padding: 0.25rem 0.85rem;
+      border-radius: 4px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hypothesis-title {
+      font-size: 1.6rem;
+      font-weight: 700;
+      color: #111111;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+    }
+
+    .eng-title {
+      font-weight: 500;
+      color: #666666;
+      font-size: 1rem;
+      margin-left: 0.3rem;
+      background: #f5f5f5;
+      padding: 0.15rem 0.7rem;
+      border-radius: 4px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1.2rem 0 1rem;
+      font-size: 0.92rem;
+    }
+
+    th {
+      text-align: left;
+      font-weight: 700;
+      color: #444444;
+      background: #fafafa;
+      padding: 0.7rem 0.8rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      border-bottom: 2px solid #e5e5e5;
+    }
+
+    td {
+      padding: 0.8rem;
+      border-bottom: 1px solid #f0f0f0;
+      vertical-align: top;
+      color: #222222;
+      font-weight: 450;
+    }
+
+    td:first-child {
+      font-weight: 650;
+      color: #111111;
+      width: 26%;
+    }
+
+    .highlight-badge {
+      background: #fef6f1;
+      color: #d4551a;
+      font-weight: 700;
+      font-size: 0.8rem;
+      padding: 0.15rem 0.75rem;
+      border-radius: 4px;
+      display: inline-block;
+      margin-top: 0.2rem;
+      letter-spacing: 0.03em;
+    }
+
+    .calculation {
+      background: #fafafa;
+      padding: 0.7rem 1rem;
+      border-radius: 4px;
+      margin: 0.8rem 0 0.5rem;
+      font-weight: 600;
+      color: #1a1a1a;
+      font-size: 0.9rem;
+      border-left: 3px solid #f26522;
+    }
+
+    .cpo-like {
+      margin-top: 1.5rem;
+      background: #ffffff;
+      padding: 1rem 1.2rem;
+      border-radius: 4px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #333333;
+      border: 1px solid #e5e5e5;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+
+    .cpo-like::before {
+      content: "—";
+      font-weight: 700;
+      color: #f26522;
+      font-size: 1.2rem;
+      line-height: 1.2;
+    }
+
+    strong {
+      color: #111111;
+    }
+
+    /* Детальный блок */
+    .detail-block {
+      background: #ffffff;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      padding: 0;
+      margin-top: 2.5rem;
+      overflow: hidden;
+    }
+
+    .detail-header {
+      background: #fef6f1;
+      padding: 1.5rem 2rem;
+      border-bottom: 2px solid #f26522;
+    }
+
+    .detail-header h2 {
+      font-size: 1.4rem;
+      font-weight: 700;
+      color: #111;
+      margin: 0;
+      padding: 0;
+    }
+
+    .detail-body {
+      padding: 0;
+    }
+
+    .section-row {
+      display: flex;
+      border-bottom: 1px solid #f0f0f0;
+    }
+
+    .section-row:last-child {
+      border-bottom: none;
+    }
+
+    /* Вертикальный индикатор секции */
+    .section-bar {
+      width: 6px;
+      min-width: 6px;
+      background: #fef6f1;
+      position: relative;
+    }
+
+    .section-bar-a {
+      background: linear-gradient(180deg, #f26522 0%, #f26522 40px, #fef6f1 40px, #fef6f1 100%);
+    }
+
+    .section-bar-b {
+      background: linear-gradient(180deg, #f59e0b 0%, #f59e0b 40px, #fef6f1 40px, #fef6f1 100%);
+    }
+
+    .section-bar-c {
+      background: linear-gradient(180deg, #f26522 0%, #f26522 40px, #fef6f1 40px, #fef6f1 100%);
+    }
+
+    .section-bar-d {
+      background: linear-gradient(180deg, #f59e0b 0%, #f59e0b 40px, #fef6f1 40px, #fef6f1 100%);
+    }
+
+    .section-icon-block {
+      width: 56px;
+      min-width: 56px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 1.75rem 0;
+      background: #ffffff;
+    }
+
+    .section-icon-square {
+      width: 36px;
+      height: 36px;
+      border-radius: 6px;
+      background: #fef6f1;
+      color: #f26522;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.02em;
+      border: 2px solid #fcd9c4;
+    }
+
+    .section-content {
+      flex: 1;
+      padding: 1.75rem 2rem 1.5rem 0.5rem;
+    }
+
+    .section-label {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: #f26522;
+      background: #fef6f1;
+      padding: 0.2rem 0.7rem;
+      border-radius: 3px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 0.75rem;
+    }
+
+    .section-content h3 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #111;
+      margin: 0 0 1rem;
+      letter-spacing: -0.01em;
+    }
+
+    .section-content h4 {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: #444;
+      margin: 1.25rem 0 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      font-size: 0.78rem;
+    }
+
+    .section-content h4:first-of-type {
+      margin-top: 0;
+    }
+
+    .section-content p {
+      margin-bottom: 0.5rem;
+      color: #444;
+      font-size: 0.92rem;
+    }
+
+    /* Метрики — горизонтальные карточки */
+    .metric-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin: 0.5rem 0 0.75rem;
+    }
+
+    .metric-item {
+      background: #fafafa;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #222;
+      border-left: 3px solid #f26522;
+    }
+
+    .metric-item-alt {
+      background: #fffbf8;
+      padding: 0.45rem 0.9rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #222;
+      border-left: 3px solid #f59e0b;
+    }
+
+    /* Карточки-плитки для ключевых цифр */
+    .stat-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin: 0.75rem 0;
+    }
+
+    .stat-card {
+      background: #fafafa;
+      border: 1px solid #eee;
+      border-radius: 6px;
+      padding: 0.6rem 1rem;
+      min-width: 100px;
+      flex: 1;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #f26522;
+      line-height: 1.2;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.72rem;
+      color: #888;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      margin-top: 0.15rem;
+    }
+
+    /* Таблица рисков */
+    .risk-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0 0;
+      font-size: 0.9rem;
+    }
+
+    .risk-table th {
+      background: #fff7f2;
+      color: #111;
+      font-weight: 700;
+      padding: 0.6rem 0.8rem;
+      text-align: left;
+      border-bottom: 2px solid #f26522;
+      font-size: 0.75rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .risk-table td {
+      padding: 0.7rem 0.8rem;
+      border-bottom: 1px solid #f0f0f0;
+      color: #333;
+      font-weight: 450;
+      font-size: 0.9rem;
+    }
+
+    .risk-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    @media (max-width: 650px) {
+      body {
+        padding: 1.5rem 1rem;
+      }
+      .container {
+        padding: 0;
+      }
+      .card {
+        padding: 1.5rem 1rem;
+      }
+      .section-row {
+        flex-direction: column;
+      }
+      .section-bar {
+        width: 100%;
+        height: 4px;
+        min-width: 100%;
+      }
+      .section-icon-block {
+        width: 100%;
+        min-width: 100%;
+        padding: 0.75rem 1.5rem;
+        justify-content: flex-start;
+      }
+      .section-content {
+        padding: 1rem 1.5rem 1.5rem;
+      }
+      td:first-child {
+        width: 35%;
+      }
+      .card-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      body::before,
+      body::after {
+        width: 300px;
+        height: 300px;
+      }
+
+      .bg-spot-1,
+      .bg-spot-2 {
+        width: 250px;
+        height: 250px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-spot bg-spot-1"></div>
+  <div class="bg-spot bg-spot-2"></div>
+
+  <div class="container">
+
+    <div class="hypothesis-grid">
+      
+      <!-- Гипотеза 1 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="hypothesis-number">Гипотеза 1</span>
+          <span class="hypothesis-title">«Репутационный щит» <span class="eng-title">Reputation Shield</span></span>
+        </div>
+        
+        <table>
+          <tr><th>Пункт</th><th>Описание</th></tr>
+          <tr>
+            <td>Боль / JTBD</td>
+            <td>Исходящие номера колл-центров и отделов продаж массово попадают в спам-базы операторов и блокируются приложениями-определителями. Бизнес вкладывает деньги в трафик, но не может дозвониться.<br><span class="highlight-badge">JTBD:</span> «Сделайте так, чтобы мой звонок увидели и взяли трубку». Это не «улучшайзерство», а базовая потребность выживания.</td>
+          </tr>
+          <tr>
+            <td>Решение</td>
+            <td>SaaS-платформа, которая <strong>автоматически мониторит репутацию номеров</strong>, при падении рейтинга мгновенно подменяет «сгоревший» номер на «чистый» из пула, а также обеспечивает корректную маркировку звонка (компания/название) на экране клиента. Для клиента это выглядит как одна кнопка «Защитить номера».</td>
+          </tr>
+          <tr>
+            <td>Модель монетизации</td>
+            <td>Подписка с градацией по количеству номеров. Средний чек — <strong>24 000 руб./мес</strong>. Платежи ежемесячные, возможно удешевление при annual-контракте (20 000 руб./мес.).</td>
+          </tr>
+          <tr>
+            <td>Путь к 20 млн ARR</td>
+            <td>
+              <div class="calculation">20 000 000 / 12 = 1,67 млн MRR. При среднем чеке 24 000 руб. нужно <strong>~70 клиентов</strong>.</div>
+              Текущая база Скорозвона — сотни клиентов, для которых боль абсолютно реальна. При конверсии 5–7% от активной базы цель достигается за 6–8 месяцев, оставшееся время — на новые продажи.
+            </td>
+          </tr>
+        </table>
+        <div class="cpo-like">
+          <span>Продукт не требует долгого обучения, продаётся от отдела заботы или аккаунт-менеджеров. Технически сложен (пулы номеров, интеграции с операторами), но для клиента — прост. Деньги появляются быстро, ARR прогнозируем.</span>
+        </div>
+      </div>
+
+      <!-- Гипотеза 2 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="hypothesis-number">Гипотеза 2</span>
+          <span class="hypothesis-title">«Revenue Detective» <span class="eng-title">Детектив выручки</span></span>
+        </div>
+        
+        <table>
+          <tr><th>Пункт</th><th>Описание</th></tr>
+          <tr>
+            <td>Боль / JTBD</td>
+            <td>Собственник видит CRM, телефонию, рекламные кабинеты, но не понимает, <strong>почему упала выручка</strong>. Менеджеры говорят «мало лидов», маркетинг — «лиды есть, продажники не берут». Владелец тратит часы на свод отчётов.<br><span class="highlight-badge">JTBD:</span> «Покажите мне, что именно сломалось в моём процессе продаж, и скажите, что чинить».</td>
+          </tr>
+          <tr>
+            <td>Решение</td>
+            <td>Платформа подключается к CRM и телефонии клиента. Строит сквозную аналитику от звонка до сделки и <strong>автоматически подсвечивает аномалии</strong>: «Конверсия в назначение встречи упала на 18% из-за изменения скрипта у 3 менеджеров», «Лиды из канала Х стали убыточными». Система формулирует выводы на естественном языке.</td>
+          </tr>
+          <tr>
+            <td>Модель монетизации</td>
+            <td>Подписка. Тарифы от 30 000 до 80 000 руб./мес. Средний чек — <strong>35 000 руб./мес</strong>.</td>
+          </tr>
+          <tr>
+            <td>Путь к 20 млн ARR</td>
+            <td>
+              <div class="calculation">20 млн / 12 / 35 000 = <strong>~48 клиентов</strong>.</div>
+              Это крупные клиенты Скорозвона с объёмом звонков >5–10 операторов. Продукт внедряется без кастомизации, требует короткого онбординга. Продажа через демонстрацию на собственных данных клиента за 30 минут.
+            </td>
+          </tr>
+        </table>
+        <div class="cpo-like">
+          <span>Это надстройка над телефонией, которая замыкает data-loop прямо в деньги. Скорозвон становится не просто «звонилкой», а центром управления выручкой. Никто на рынке не делает такого «детектива» с объяснением причин.</span>
+        </div>
+      </div>
+
+      <!-- Гипотеза 3 -->
+      <div class="card">
+        <div class="card-header">
+          <span class="hypothesis-number">Гипотеза 3</span>
+          <span class="hypothesis-title">«AI Supervisor» <span class="eng-title">Цифровой супервизор</span></span>
+        </div>
+        
+        <table>
+          <tr><th>Пункт</th><th>Описание</th></tr>
+          <tr>
+            <td>Боль / JTBD</td>
+            <td>РОП физически не может прослушать больше 5–10% звонков. Ошибки накапливаются, новички долго выходят на KPI. <br><span class="highlight-badge">JTBD:</span> «Помогите мне видеть каждого менеджера как на ладони и точечно улучшать их работу, не нанимая армию супервизоров».</td>
+          </tr>
+          <tr>
+            <td>Решение</td>
+            <td>AI-инструмент анализирует 100% разговоров: <strong>1)</strong> В реальном времени — подсказка оператору при отклонении. <strong>2)</strong> Для РОПа — ежедневный отчёт «красных флагов». <strong>3)</strong> Автоформирование микро-уроков на основе ошибок (запись + разбор + тренажёр).</td>
+          </tr>
+          <tr>
+            <td>Модель монетизации</td>
+            <td>Подписка на количество операторов. Средний чек — <strong>15 000 руб./мес.</strong> (при 10 операторах). Маржинальность высокая.</td>
+          </tr>
+          <tr>
+            <td>Путь к 20 млн ARR</td>
+            <td>
+              <div class="calculation">20 млн / 12 / 15 000 = <strong>~112 клиентов</strong>.</div>
+              Продаётся как дополнительный модуль к текущему тарифу Скорозвона, легко активируется «по флажку». План: 50 клиентов с текущей базы (апсейл) и 62 новых.
+            </td>
+          </tr>
+        </table>
+        <div class="cpo-like">
+          <span>Это не «увольняем людей», а «делаем людей эффективнее». Продукт закрывает страх владельца перед потерей контроля и страх РОПа перед своей бесполезностью. Он органично продолжает ценность телефонии.</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Детальный блок: Reputation Shield -->
+    <div class="detail-block">
+      <div class="detail-header">
+        <h2>Reputation Shield (Репутационный щит)</h2>
+      </div>
+      <div class="detail-body">
+        
+        <!-- Секция A -->
+        <div class="section-row">
+          <div class="section-bar section-bar-a"></div>
+          <div class="section-icon-block">
+            <div class="section-icon-square">A</div>
+          </div>
+          <div class="section-content">
+            <span class="section-label">Концепция</span>
+            <h3>Продуктовая концепция</h3>
+            
+            <h4>MVP</h4>
+            <p>Входит: автоматический мониторинг репутации номеров через API операторов и публичных баз (не менее 3 источников); автоматическая подмена номера из нашего пула при падении репутационного скора ниже порога; личный кабинет с дашбордом состояния всех номеров, историей подмен и оповещениями в Telegram/почту.</p>
+            <p>Не входит: предиктивная аналитика, динамическая маршрутизация «номер под кампанию», кастомизация отчётов.</p>
+            
+            <h4>Ценностное предложение</h4>
+            <div class="metric-row">
+              <span class="metric-item">«Ваши звонки всегда доходят до клиента — номера автоматически защищены от спам-блокировок и чёрных списков»</span>
+            </div>
+            
+            <h4>Архитектура</h4>
+            <div class="metric-row">
+              <span class="metric-item">Мониторинг репутации</span>
+              <span class="metric-item">Менеджер пула номеров</span>
+              <span class="metric-item">Движок подмены</span>
+              <span class="metric-item">Клиентский дашборд</span>
+            </div>
+            <p style="margin-top: 0.5rem;">Интеграции: API Скорозвона, API агрегаторов репутации, API партнёра-поставщика номерной ёмкости. Источники данных: открытые спам-базы операторов, сервисы определителей, внутренняя статистика дозвона.</p>
+            
+            <h4>Маржинальность</h4>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value">~700 ₽</div>
+                <div class="stat-label">Аренда номера / мес</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">24 000 ₽</div>
+                <div class="stat-label">Средний чек</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">7 000 ₽</div>
+                <div class="stat-label">Себестоимость пула</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">&gt;65%</div>
+                <div class="stat-label">Маржинальность</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Секция B -->
+        <div class="section-row">
+          <div class="section-bar section-bar-b"></div>
+          <div class="section-icon-block">
+            <div class="section-icon-square">B</div>
+          </div>
+          <div class="section-content">
+            <span class="section-label">Валидация</span>
+            <h3>Подтверждение эффекта (Validation plan)</h3>
+            
+            <h4>Методы проверки спроса</h4>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value">15</div>
+                <div class="stat-label">Глубинных интервью</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">5</div>
+                <div class="stat-label">Ручных аудитов</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">30%</div>
+                <div class="stat-label">Скидка на предзаказ</div>
+              </div>
+            </div>
+            <p style="margin-top: 0.5rem;">Показываем концепт на скриншотах руководителям продаж и владельцам КЦ из текущей базы. Для 5 клиентов делаем бесплатный ручной аудит репутации их номеров с конкретным отчётом. Предлагаем предзаказ со скидкой 30% на 3 месяца при внесении предоплаты.</p>
+            
+            <h4>Критерии «делаем / убиваем»</h4>
+            <div class="metric-row">
+              <span class="metric-item">Делаем: ≥9/15 подтверждают проблему как критичную + ≥3/5 вносят предоплату</span>
+              <span class="metric-item-alt">Убиваем: ≤8/15 подтвердили боль или 0–1 реальная оплата</span>
+            </div>
+            
+            <h4>Срок и бюджет</h4>
+            <div class="metric-row">
+              <span class="metric-item">Срок: 2 недели</span>
+              <span class="metric-item">Бюджет: ~250 000 ₽</span>
+              <span class="metric-item">Компенсации респондентам, макеты, ручной аудит</span>
+            </div>
+            
+            <h4>Юридический риск</h4>
+            <p>Перед запуском — заключение юриста на соответствие 518-ФЗ: подменяемые номера регистрируются на клиента, передаётся корректный Caller ID с маркировкой юрлица. Валидация включает проверку схемы с операторами связи.</p>
+          </div>
+        </div>
+
+        <!-- Секция C -->
+        <div class="section-row">
+          <div class="section-bar section-bar-c"></div>
+          <div class="section-icon-block">
+            <div class="section-icon-square">C</div>
+          </div>
+          <div class="section-content">
+            <span class="section-label">Масштабирование</span>
+            <h3>Масштабирование продаж</h3>
+            
+            <h4>Каналы привлечения</h4>
+            <div class="metric-row">
+              <span class="metric-item">Апсейл текущей базы: 80%</span>
+              <span class="metric-item-alt">Inbound (статьи, вебинары): 20%</span>
+            </div>
+            <p style="margin-top: 0.5rem;">Аккаунт-менеджеры делают автоматический аудит репутации за 2 минуты и предлагают подключение «в один клик». Inbound: статьи и вебинары про защиту от блокировок, кейсы с цифрами роста дозвона.</p>
+            
+            <h4>Массовость без внедрений</h4>
+            <div class="metric-row">
+              <span class="metric-item">Активация из ЛК Скорозвона</span>
+              <span class="metric-item">Подключение: от 1 часа до 1 дня</span>
+            </div>
+            
+            <h4>Unit-экономика</h4>
+            <div class="stat-grid">
+              <div class="stat-card">
+                <div class="stat-value">24 000 ₽</div>
+                <div class="stat-label">Средний чек / мес</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">~260 000 ₽</div>
+                <div class="stat-label">LTV</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">30–40 тыс ₽</div>
+                <div class="stat-label">CAC (апсейл)</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">&lt;2 мес</div>
+                <div class="stat-label">Payback</div>
+              </div>
+            </div>
+            <p style="margin-top: 0.8rem;">Для 20 млн ARR нужно 70 клиентов. При базе ~700 активных клиентов и конверсии апсейла 10% достигается за квартал без маркетинга.</p>
+          </div>
+        </div>
+
+        <!-- Секция D -->
+        <div class="section-row">
+          <div class="section-bar section-bar-d"></div>
+          <div class="section-icon-block">
+            <div class="section-icon-square">D</div>
+          </div>
+          <div class="section-content">
+            <span class="section-label">Риски</span>
+            <h3>Риски и антириски</h3>
+            
+            <table class="risk-table">
+              <tr><th>Риск</th><th>Антириск</th></tr>
+              <tr><td>1. Регулятор или операторы ограничат автоматическую подмену номеров.</td><td>Работаем только с легальными DEF-пулами, обеспечиваем полную маркировку согласно 518-ФЗ, получаем предварительное заключение от юристов.</td></tr>
+              <tr><td>2. Клиент не осознаёт проблему до первой массовой блокировки.</td><td>Бесплатный аудит репутации за 2 минуты + чек-лист «Как понять, что ваши номера уже в спаме».</td></tr>
+              <tr><td>3. Себестоимость пула съедает маржинальность при малом масштабе.</td><td>Уже на старте маржинальность >65%. Риск закрыт.</td></tr>
+            </table>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</body>
+</html>
